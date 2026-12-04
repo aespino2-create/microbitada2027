@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>micro:bitada 2027 – El passadís Fluffy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comu.css">
+</head>
+<body class="sala">
+<div class="wrap">
+  <div class="top" id="top"></div>
+  <div class="stage" id="stage">
+    <img class="scene" src="sala-fluffy.jpg" alt="Un gos de tres caps encadenat vigila la porta de l'aula de contraencanteris, entre columnes de trencadís" style="object-position:center center">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="stitle"><div class="kicker"><i></i><span>REPTE 4</span><i></i></div><h1>El passadís Fluffy</h1></div>
+    <div id="segell">
+      <div class="vignette" aria-hidden="true"></div>
+      <button type="button" class="seal" id="obre">
+        <span class="halo" aria-hidden="true"></span>
+        <svg class="rot" viewBox="0 0 200 200" width="220" height="220" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="none" stroke="#f2c76b" stroke-width="2"/><circle cx="100" cy="100" r="88" fill="none" stroke="#f2c76b" stroke-width="7" stroke-dasharray="2 9" opacity=".85"/><polygon points="100,22 167.5,139 32.5,139" fill="none" stroke="#f2c76b" stroke-width="1.6" opacity=".8"/><polygon points="100,178 167.5,61 32.5,61" fill="none" stroke="#f2c76b" stroke-width="1.6" opacity=".8"/></svg>
+        <svg class="rot2" viewBox="0 0 200 200" width="220" height="220" aria-hidden="true"><circle cx="100" cy="100" r="78" fill="none" stroke="#fde7a8" stroke-width="1.5" stroke-dasharray="14 6 3 6" opacity=".9"/></svg>
+        <span class="disc"><small id="sTop">REPTE</small><b id="sBig"></b></span>
+        <span class="tag"><span id="sLbl"></span></span>
+      </button>
+    </div>
+    <div class="modal hidden" id="modal">
+      <div class="dialog" role="dialog" aria-label="Repte 4">
+        <button type="button" class="x" id="tanca" aria-label="Tanca">×</button>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span style="font-size:13px;font-weight:800;letter-spacing:.22em;color:#f2c76b">REPTE 4</span><h2>El passadís Fluffy</h2></div>
+        <div class="placeholder">[Aquí hi anirà el contingut del Repte 4]</div>
+        <div id="form" style="display:flex;flex-direction:column;gap:10px">
+          <label for="codi" style="font-size:16px;font-weight:800">Heu superat el repte? Escriviu el codi que us ha donat el mestre</label>
+          <div class="codefila"><input id="codi" class="field" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="Encanteri + encanteri"><button type="button" class="btn" id="desbloqueja">Desbloqueja</button></div>
+          <p class="err hidden" id="msg" role="status"></p>
+        </div>
+        <div id="fet" class="hidden" role="status" style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+          <p style="margin:0;font-family:'Cinzel',Georgia,serif;font-size:24px;font-weight:700;color:#f2c76b">Repte superat!</p>
+          <p style="margin:0;font-size:16px;color:#e9e3ff">Heu aconseguit dos encanteris nous:</p>
+          <div class="premis" id="premis"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn line" href="llibre.html">Llibre d'encanteris</a><a class="btn" href="batalla.html">Continua cap a la batalla final</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="comu.js"></script>
+<script>
+capcalera(document.getElementById('top'), "transformacions.html", "Tornar a l'aula de les transformacions");
+marcaUltim("fluffy.html", "El passadís Fluffy");
+const IDS = [7, 3];
+const $ = (id) => document.getElementById(id);
+const fet = () => IDS.length > 0 && IDS.every((i) => encanterisAconseguits().indexOf(i) >= 0);
+function pintaSegell() {
+  const f = fet();
+  $('sTop').textContent = f ? 'SUPERAT' : 'REPTE';
+  $('sBig').textContent = f ? '✓' : '4';
+  $('sLbl').textContent = f ? 'Repte superat · Torna-hi' : "Obre el segell del Repte 4";
+  $('obre').setAttribute('aria-label', $('sLbl').textContent);
+}
+function obre(o) { $('modal').classList.toggle('hidden', !o); $('segell').classList.toggle('hidden', o); if (o && $('codi') && !fet()) $('codi').focus(); }
+$('obre').onclick = () => obre(true);
+$('tanca').onclick = () => { obre(false); pintaSegell(); };
+function mostraFet() {
+  if (!$('fet')) return;
+  $('form').classList.add('hidden'); $('fet').classList.remove('hidden');
+  $('premis').innerHTML = IDS.map((i) => '<div class="premi" style="border-color:' + ENC[i].col + '"><img src="' + ENC[i].img + '" alt=""><span>' + ENC[i].nom + '</span></div>').join('');
+}
+if ($('desbloqueja')) {
+  const ok = [norm(ENC[IDS[0]].nom + ' ' + ENC[IDS[1]].nom), norm(ENC[IDS[1]].nom + ' ' + ENC[IDS[0]].nom), CODI_PROVA];
+  const prova = () => {
+    const c = norm($('codi').value);
+    if (!c) { $('msg').textContent = 'Escriviu el codi: el nom de dos encanteris.'; $('msg').classList.remove('hidden'); return; }
+    if (ok.indexOf(c) < 0) { $('msg').textContent = 'Aquest codi no obre el segell. Reviseu els noms dels encanteris i torneu-ho a provar.'; $('msg').classList.remove('hidden'); return; }
+    $('msg').classList.add('hidden');
+    afegeixEncanteris(IDS); mostraFet(); pintaSegell();
+  };
+  $('desbloqueja').onclick = prova;
+  $('codi').addEventListener('keydown', (e) => { if (e.key === 'Enter') prova(); });
+  $('codi').addEventListener('input', () => $('msg').classList.add('hidden'));
+  if (fet()) mostraFet();
+}
+pintaSegell();
+</script>
+</body>
+</html>
